@@ -64,6 +64,8 @@ docker buildx build --platform linux/arm64 --load -t litellm-model-sync:arm64 .
 
 Run `docker run --rm --network none litellm-model-sync:amd64 validate` on an AMD64 runner. On an ARM64 runner use the ARM64 tag. The [acceptance report](docs/COMPATIBILITY.md#phase-5-acceptance) records the tested environments.
 
+The [release workflow specification](docs/RELEASE-SPEC.md) describes how to build and smoke-test a combined AMD64 and ARM64 release before publishing to GHCR.
+
 ## License
 
 MIT.
