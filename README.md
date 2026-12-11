@@ -36,6 +36,8 @@ The worker and manual writes share the configured data directory. The OS lock on
 
 `state.json` tracks verified metadata and manual overrides. Before a mutation, the utility saves the intended fields. After a restart it uses a fresh LiteLLM read to resolve that record, without replaying the prior request blindly. If state is missing or damaged, existing non-null values are preserved and missing fields can be filled. Keep the directory on a local filesystem with atomic replacement and file locking.
 
+`status --json` includes `lastMetadataSyncUtc` for each tracked deployment. It records when the sidecar last read back all intended metadata from an acknowledged write. A deployment with no such write on record shows `null`, including records from earlier releases.
+
 ## Missing models
 
 The default policy is `warn`. Set `missing_model_policy = "disable"` to allow blocking after `missing_model_confirmations` complete fresh refreshes. The minimum is two. The app first needs to see the deployment's exact ID in an eligible, complete catalog. Cached polls, errors, pagination, and unexpected catalog contractions do not advance the streak. Exact presence resets it. The OpenRouter seed declares completeness using its response total and next-page fields. The Openference seed has no verified completeness signal, so it cannot drive automatic blocking.

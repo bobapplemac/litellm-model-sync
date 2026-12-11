@@ -12,6 +12,8 @@ internal sealed record Ownership(string Identity, Dictionary<string, JsonElement
     Dictionary<string, PendingField> Pending)
 {
     public Availability? Availability { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? LastMetadataSyncUtc { get; set; }
 
     public Ownership(string identity) : this(identity, new(StringComparer.Ordinal), new(StringComparer.Ordinal), new(StringComparer.Ordinal)) { }
 }
@@ -122,6 +124,7 @@ internal sealed class StateSession(string file, string gateway, Dictionary<strin
             .Select(x => new
             {
                 DeploymentId = x.Key[prefix.Length..],
+                x.Value.LastMetadataSyncUtc,
                 OwnedFields = x.Value.Written.Count,
                 PreservedFields = x.Value.Overrides.Count,
                 PendingFields = x.Value.Pending.Count,
@@ -205,10 +208,10 @@ internal sealed class StateSession(string file, string gateway, Dictionary<strin
         Save();
     }
 
-    public void Verify(Deployment row, ProviderDefinition provider, Ownership ownership, MetadataPlan plan, bool uncertain = false)
+    public bool Verify(Deployment row, ProviderDefinition provider, Ownership ownership, MetadataPlan plan, bool uncertain = false)
     {
         if (Identity(row, provider) != ownership.Identity)
-            return;
+            return false;
         ResolvePending(row, ownership, uncertain);
         foreach (var (field, value) in plan.Adopt)
         {
@@ -216,9 +219,16 @@ internal sealed class StateSession(string file, string gateway, Dictionary<strin
             if (MetadataPlan.Equal(expected, Field(row, field), field))
                 Record(ownership, field, expected);
         }
+        bool applied = plan.Applied(row);
+        if (applied && plan.HasChanges && !uncertain)
+        {
+            ownership.LastMetadataSyncUtc = time.GetUtcNow();
+            dirty = true;
+        }
         if (ownership.Written.Count != 0 || ownership.Overrides.Count != 0 || ownership.Pending.Count != 0)
             rows[Key(row.Id)] = ownership;
         Save();
+        return applied;
     }
 
     private void ResolvePending(Deployment row, Ownership ownership, bool uncertain = false)

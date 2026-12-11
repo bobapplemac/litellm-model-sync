@@ -104,8 +104,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
             if (created.Alias != requestedAlias || created.Provider != provider.Id || !Equivalent(created, provider, model)
                 || !created.CanWrite)
                 throw new ConfigurationError("LiteLLM read-back did not verify the created deployment.");
-            state.Verify(created, provider, ownership, plan, uncertain);
-            if (!plan.Applied(created))
+            if (!state.Verify(created, provider, ownership, plan, uncertain))
                 throw new ConfigurationError("LiteLLM read-back did not verify the created metadata.");
         }
         catch (Exception error) when (error is ApiError or ConfigurationError)
@@ -275,8 +274,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
             var verified = await api.Read(row.Id, cancellation);
             if (!MetadataPlan.SameDeployment(latest, verified))
                 throw new ConfigurationError("The deployment identity changed before read-back.");
-            state.Verify(verified, provider, ownership, plan, uncertain);
-            if (!plan.Applied(verified))
+            if (!state.Verify(verified, provider, ownership, plan, uncertain))
                 throw new ConfigurationError("The deployment read-back did not match the planned update.");
         }
         catch (Exception error) when (error is ApiError or ConfigurationError)

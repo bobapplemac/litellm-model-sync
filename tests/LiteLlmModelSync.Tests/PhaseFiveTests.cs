@@ -69,9 +69,62 @@ public sealed class PhaseFiveTests : IDisposable
         Assert.Equal(0, result.Code);
         var status = JsonNode.Parse(result.Output)!;
         Assert.NotNull(status["lastSavedUtc"]);
-        Assert.True((int?)Assert.Single(status["deployments"]!.AsArray())!["ownedFields"] > 0);
+        var deployment = Assert.Single(status["deployments"]!.AsArray())!.AsObject();
+        Assert.True((int?)deployment["ownedFields"] > 0);
+        Assert.Equal(TimeSpan.Zero, deployment["lastMetadataSyncUtc"]!.GetValue<DateTimeOffset>().Offset);
         Assert.Empty(server.Calls);
         Assert.Equal(before, File.ReadAllText(statePath));
+    }
+
+    [Fact]
+    public void StatusLeavesOlderStateUnknownAndPreservesTheLastVerifiedWrite()
+    {
+        using var server = new Server();
+        var deployment = server.AddFixture();
+        Assert.Equal(0, Cli(server, true, "sync", "openrouter").Code);
+
+        // Simulate a state file written before per-deployment timestamps were available.
+        string statePath = Path.Combine(cwd, "data", "state.json");
+        var state = JsonNode.Parse(File.ReadAllText(statePath))!;
+        var stored = Assert.Single(state["deployments"]!.AsObject()).Value!.AsObject();
+        Assert.True(stored.Remove("lastMetadataSyncUtc"));
+        File.WriteAllText(statePath, state.ToJsonString());
+        var oldStatus = DeploymentStatus(server);
+        Assert.True(oldStatus.ContainsKey("lastMetadataSyncUtc"));
+        Assert.Null(oldStatus["lastMetadataSyncUtc"]);
+        Assert.True((int?)oldStatus["ownedFields"] > 0);
+
+        deployment["model_info"]!["max_input_tokens"] = 100;
+        Assert.Equal(0, Cli(server, true, "sync", "openrouter", "--force", "--dry-run").Code);
+        Assert.Null(DeploymentStatus(server)["lastMetadataSyncUtc"]);
+
+        server.CommitPatch = false;
+        Assert.Equal(1, Cli(server, true, "sync", "openrouter", "--force").Code);
+        Assert.Null(DeploymentStatus(server)["lastMetadataSyncUtc"]);
+
+        server.CommitPatch = true;
+        Assert.Equal(0, Cli(server, true, "sync", "openrouter", "--force").Code);
+        string writtenAt = DeploymentStatus(server)["lastMetadataSyncUtc"]!.GetValue<string>();
+        Assert.Equal(0, Cli(server, true, "sync", "openrouter").Code);
+        Assert.Equal(writtenAt, DeploymentStatus(server)["lastMetadataSyncUtc"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StatusRecordsVerifiedCreationWithAcknowledgedMetadata(bool acknowledgementLost)
+    {
+        using var server = new Server { CreateFailure = acknowledgementLost };
+        Assert.Equal(0, Cli(server, true, "add", "openrouter", UpstreamId).Code);
+        Assert.Equal(acknowledgementLost, DeploymentStatus(server)["lastMetadataSyncUtc"] is null);
+    }
+
+    private JsonObject DeploymentStatus(Server server)
+    {
+        var result = Cli(server, false, "status", "--json");
+        Assert.Equal(0, result.Code);
+        Assert.Empty(result.Error);
+        return Assert.Single(JsonNode.Parse(result.Output)!["deployments"]!.AsArray())!.AsObject();
     }
 
     private (int Code, string Output, string Error) Cli(Server handler, bool provideKey, params string[] args)
