@@ -150,7 +150,7 @@ With opt-in blocking enabled, the app kept the synthetic deployment enabled afte
 
 LiteLLM 1.112.2 populates `model_info.pricing_overrides` with the names of explicitly configured prices, including ordinary base rates in `litellm_params`. The app applies normal per-field ownership rules to the supported base names. It preserves base rates when the stamp contains unsupported price fields, such as a context tier. The pinned read path also uses the list for prices derived from stored metadata. [Pinned price stamps](https://github.com/BerriAI/litellm/blob/9188ff7f8306f9be0ccf5f70fd6481d4c80c19ac/litellm/proxy/proxy_server.py#L11004)
 
-The operator's installed OpenCode and Paseo clients remain unverified. Cache refresh, displayed reasoning options, context handling and operation without per-model client config still need a client-side acceptance run. The Phase 0 Openference free-variant HTTP 400 and the audit visibility restriction for auto-reenable remain open.
+Phase 5 covered gateway discovery. The live gateway and installed-client checks are recorded below. The audit visibility restriction for auto-reenable remains open.
 
 ## Development gateway acceptance on December 11, 2026
 
@@ -160,4 +160,18 @@ The Phase 5 ARM64 image ran natively as UID 1654 on the development host. Using 
 
 A temporary key scoped to the existing Openference free DeepSeek alias saw one matching deployment through `/v1/model/info`. Discovery returned 1,048,576 advertised context tokens, 384,000 output tokens, the `low/high/max` effort list, and zero input and output rates. On that same alias, the same small chat request returned HTTP 400 with `streaming_required` when streaming was disabled. With streaming enabled, it returned HTTP 200 and seven server-sent events followed by `[DONE]`. LiteLLM identified the expected deployment, and the stream contained reasoning and response text and finished with `stop`. The test key was revoked and subsequently returned HTTP 401. This confirms Openference's documented streaming requirement through the gateway. [Openference free API](https://openference.com/free-ai-api)
 
-OpenCode and Paseo client acceptance was deferred at the operator's request. No deployment, routing configuration or existing credential was changed.
+OpenCode and Paseo were outside this gateway run. No deployment, routing configuration or existing credential was changed.
+
+## OpenCode and Paseo Desktop discovery on December 11, 2026
+
+The installed OpenCode 2.5.1 server loaded `opencode-plugin-litellm` 1.12.2. Paseo Desktop used its bundled, desktop-managed daemon 0.21.1 and the installed OpenCode CLI. In the project workspace, the plugin discovered all 19 LiteLLM deployment aliases, 12 OpenRouter and seven Openference, with no per-model client configuration. Paseo's `provider models opencode --thinking --json` returned the same 19 LiteLLM aliases. [OpenCode LiteLLM plugin](https://github.com/yuseferi/opencode-litellm) · [Paseo's OpenCode integration](https://paseo.sh/docs/supported-providers/opencode.md)
+
+OpenCode's resolved `/api/model` response matched LiteLLM's advertised context limit, output limit and explicit reasoning-effort list for all 19 deployments. Paseo reported the same effort IDs and added a Default choice where variants were available. Paseo's inventory response does not expose a separate context field, so limits were verified in its OpenCode backend. This check did not exercise cache invalidation, live token-limit enforcement or compaction.
+
+| LiteLLM deployment | OpenCode context / output tokens | Explicit reasoning variants |
+| --- | --- | --- |
+| `openrouter/amazon-ergo-1.0:floor` | 1,048,576 / 131,072 | None |
+| `openrouter/deepseek-v4.1-flash-1017` | 1,048,576 / 384,000 | `none`, `low`, `high`, `max` |
+| `openference/deepseek-v4.1-flash-1017-free` | 1,048,576 / 384,000 | `low`, `high`, `max` |
+
+**Ergo has no thinking selector because there are no advertised effort levels to select.** LiteLLM reports `supports_reasoning: true` and `thinking_always_on: true` for the configured `:floor` deployment. The OpenRouter catalog supplies this reasoning metadata on the base Ergo entry and marks reasoning mandatory and enabled by default. OpenCode returned an empty variant list and Paseo returned an empty thinking-option ID list. Build and Plan are OpenCode's primary agent modes. [OpenRouter Ergo](https://openrouter.ai/amazon/ergo-1.0) · [OpenCode agents](https://opencode.ai/docs/agents/)
