@@ -166,7 +166,7 @@ OpenCode and Paseo were outside this gateway run. No deployment, routing configu
 
 The installed OpenCode 2.5.1 server loaded `opencode-plugin-litellm` 1.12.2. Paseo Desktop used its bundled, desktop-managed daemon 0.21.1 and the installed OpenCode CLI. In the project workspace, the plugin discovered all 19 LiteLLM deployment aliases, 12 OpenRouter and seven Openference, with no per-model client configuration. Paseo's `provider models opencode --thinking --json` returned the same 19 LiteLLM aliases. [OpenCode LiteLLM plugin](https://github.com/yuseferi/opencode-litellm) · [Paseo's OpenCode integration](https://paseo.sh/docs/supported-providers/opencode.md)
 
-OpenCode's resolved `/api/model` response matched LiteLLM's advertised context limit, output limit and explicit reasoning-effort list for all 19 deployments. Paseo reported the same effort IDs and added a Default choice where variants were available. Paseo's inventory response does not expose a separate context field, so limits were verified in its OpenCode backend. This check did not exercise cache invalidation, live token-limit enforcement or compaction.
+OpenCode's resolved `/api/model` response matched LiteLLM's advertised context limit, output limit and explicit reasoning-effort list for all 19 deployments. Paseo reported the same effort IDs and added a Default choice where variants were available. Paseo's inventory response does not expose a separate context field, so limits were verified in its OpenCode backend. Live token-limit enforcement and compaction were outside this check.
 
 | LiteLLM deployment | OpenCode context / output tokens | Explicit reasoning variants |
 | --- | --- | --- |
@@ -175,3 +175,23 @@ OpenCode's resolved `/api/model` response matched LiteLLM's advertised context l
 | `openference/deepseek-v4.1-flash-1017-free` | 1,048,576 / 384,000 | `low`, `high`, `max` |
 
 **Ergo has no thinking selector because there are no advertised effort levels to select.** LiteLLM reports `supports_reasoning: true` and `thinking_always_on: true` for the configured `:floor` deployment. The OpenRouter catalog supplies this reasoning metadata on the base Ergo entry and marks reasoning mandatory and enabled by default. OpenCode returned an empty variant list and Paseo returned an empty thinking-option ID list. Build and Plan are OpenCode's primary agent modes. [OpenRouter Ergo](https://openrouter.ai/amazon/ergo-1.0) · [OpenCode agents](https://opencode.ai/docs/agents/)
+
+### OpenCode model cache refresh
+
+Creating a new OpenCode session, including one launched from Paseo, triggers a background check of the LiteLLM inventory. The plugin limits checks to one every five minutes and reloads the OpenCode 2 provider registry if the inventory changes. The five-minute window limits how often new sessions can trigger a check. Waiting in an existing session does not trigger a check on its own. The disk cache can be reused at startup for up to seven days. A missing or expired cache causes a fresh discovery request. [Plugin refresh behavior](https://github.com/yuseferi/opencode-litellm#-how-it-works)
+
+To force discovery, wait for active OpenCode runs to finish and run the command on the machine that hosts the OpenCode background service. The plugin uses `XDG_CACHE_HOME` when set and the `.cache` directory under the user's home otherwise. [Plugin cache implementation](https://github.com/yuseferi/opencode-litellm/blob/main/src/utils/model-cache.ts)
+
+Linux or macOS shell
+
+```sh
+rm -rf -- "${XDG_CACHE_HOME:-$HOME/.cache}/opencode-litellm" && opencode service restart
+```
+
+Windows PowerShell
+
+```powershell
+$cacheRoot = if ($env:XDG_CACHE_HOME) { $env:XDG_CACHE_HOME } else { Join-Path $HOME '.cache' }; $cache = Join-Path $cacheRoot 'opencode-litellm'; if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction Stop }; opencode service restart
+```
+
+After LiteLLM changed the deployment alias from `openrouter/amazon-ergo-1.0:floor` to `openrouter/amazon-ergo-1.0`, the operator confirmed that clearing the cache and restarting OpenCode picked up the base alias. The PowerShell equivalent was reviewed against the plugin's cache path and was not run on Windows.
