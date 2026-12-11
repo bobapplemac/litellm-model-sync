@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LiteLlmModelSync/LiteLlmModelSync.csproj" />
+  <Project Path="tests/LiteLlmModelSync.Tests/LiteLlmModelSync.Tests.csproj" />
+</Solution>

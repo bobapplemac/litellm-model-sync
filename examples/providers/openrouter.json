@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "openrouter",
+  "displayName": "OpenRouter",
+  "enabled": true,
+  "catalog": {
+    "url": "https://openrouter.ai/api/v1/models",
+    "method": "GET",
+    "modelsPath": "$.data",
+    "modelIdPath": "$.id",
+    "authentication": {
+      "type": "none"
+    },
+    "completeness": {
+      "totalCountPath": "$.total_count",
+      "nextPagePath": "$.links.next"
+    },
+    "eligibility": {
+      "path": "$.endpoints",
+      "contains": "/api/v1/chat/completions"
+    }
+  },
+  "litellm": {
+    "adapter": "openrouter",
+    "apiBase": "https://openrouter.ai/api/v1",
+    "modelTemplate": "openrouter/{modelId}"
+  },
+  "naming": {
+    "strategy": "organization-deduplicate",
+    "lowercase": true,
+    "replaceSpaces": "-",
+    "preserveRoutingSuffixes": true
+  },
+  "sync": {
+    "enabled": true
+  },
+  "metadata": {
+    "mode": {
+      "constant": "chat"
+    },
+    "max_input_tokens": {
+      "path": "$.context_length",
+      "type": "integer"
+    },
+    "max_output_tokens": {
+      "path": "$.top_provider.max_completion_tokens",
+      "type": "integer"
+    },
+    "max_tokens": {
+      "path": "$.top_provider.max_completion_tokens",
+      "type": "integer"
+    },
+    "supports_vision": {
+      "path": "$.architecture.input_modalities",
+      "contains": "image",
+      "exhaustive": true
+    },
+    "supports_function_calling": {
+      "path": "$.supported_parameters",
+      "contains": "tools"
+    },
+    "supports_reasoning": {
+      "path": "$.supported_parameters",
+      "contains": "reasoning"
+    },
+    "reasoning_effort_levels": {
+      "path": "$.reasoning.supported_efforts",
+      "type": "string-array"
+    },
+    "input_cost_per_token": {
+      "path": "$.pricing.prompt",
+      "type": "decimal"
+    },
+    "output_cost_per_token": {
+      "path": "$.pricing.completion",
+      "type": "decimal"
+    },
+    "cache_read_input_token_cost": {
+      "path": "$.pricing.input_cache_read",
+      "type": "decimal"
+    },
+    "supports_prompt_caching": {
+      "coalesce": [
+        "$.pricing.input_cache_read",
+        "$.pricing.input_cache_write"
+      ],
+      "exists": true
+    },
+    "supports_parallel_function_calling": {
+      "path": "$.supported_parameters",
+      "contains": "parallel_tool_calls"
+    },
+    "supports_tool_choice": {
+      "path": "$.supported_parameters",
+      "contains": "tool_choice"
+    },
+    "supports_response_schema": {
+      "path": "$.supported_parameters",
+      "contains": "structured_outputs"
+    },
+    "default_reasoning_effort": {
+      "path": "$.reasoning.default_effort",
+      "type": "string"
+    },
+    "thinking_always_on": {
+      "path": "$.reasoning.mandatory",
+      "type": "boolean"
+    },
+    "thinking_on_by_default": {
+      "path": "$.reasoning.default_enabled",
+      "type": "boolean"
+    },
+    "cache_creation_input_token_cost": {
+      "path": "$.pricing.input_cache_write",
+      "type": "decimal"
+    }
+  },
+  "matching": {
+    "stripSuffixes": [
+      ":floor",
+      ":nitro"
+    ],
+    "alternateIdPaths": [
+      "$.canonical_slug"
+    ]
+  },
+  "diagnostics": {
+    "expiryPath": "$.expiration_date",
+    "conditionalPricingPath": "$.pricing.overrides"
+  }
+}

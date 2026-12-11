@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "example",
+  "displayName": "Example",
+  "enabled": true,
+  "catalog": {
+    "url": "https://example.com/v1/models",
+    "method": "GET",
+    "modelsPath": "$.data",
+    "modelIdPath": "$.id",
+    "authentication": {
+      "type": "none"
+    }
+  },
+  "litellm": {
+    "adapter": "custom_openai",
+    "apiBase": "https://example.com/v1",
+    "modelTemplate": "custom_openai/{modelId}"
+  },
+  "naming": {
+    "strategy": "organization-deduplicate"
+  },
+  "sync": {
+    "enabled": true
+  },
+  "metadata": {
+    "mode": {
+      "constant": "chat"
+    },
+    "max_input_tokens": {
+      "path": "$.context_length"
+    },
+    "supports_vision": {
+      "path": "$.input_modalities",
+      "contains": "image",
+      "exhaustive": true
+    }
+  }
+}

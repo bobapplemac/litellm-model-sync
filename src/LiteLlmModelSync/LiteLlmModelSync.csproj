@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.2" />
+    <PackageReference Include="Tomlyn" Version="0.19.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.7" />
+    <PackageReference Include="NLog" Version="6.2.2" />
+    <EmbeddedResource Include="Providers/Definitions/*.json" />
+    <InternalsVisibleTo Include="LiteLlmModelSync.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+TestResults/
+.env
+.env.*
+!.env.example
+/litellm-model-sync/
+*.user
+*.log

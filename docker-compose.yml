@@ -1,0 +1,28 @@
+networks: { docker-internal: { external: true } }
+services:
+  litellm-model-sync:
+    build: .
+    container_name: litellm-model-sync
+    restart: unless-stopped
+    networks: { docker-internal: {} }
+    environment:
+      TZ: ${TZ:-America/New_York}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm.docker.internal:4000}
+      LITELLM_MANAGEMENT_KEY: ${LITELLM_MODEL_SYNC_KEY:?Set a dedicated management key}
+      MODEL_CHECK_INTERVAL_SECONDS: ${MODEL_CHECK_INTERVAL_SECONDS:-60}
+      CATALOG_REFRESH_INTERVAL_SECONDS: ${CATALOG_REFRESH_INTERVAL_SECONDS:-86400}
+      LOG_LEVEL: ${LOG_LEVEL:-Info}
+      PROVIDERS_PATH: /app/providers
+      DATA_PATH: /app/data
+    volumes:
+      - ./litellm-model-sync/providers:/app/providers:ro
+      - ./litellm-model-sync/data:/app/data
+      # Optional, only if the file exists:
+      # - ./litellm-model-sync/settings.toml:/app/settings.toml:ro
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"

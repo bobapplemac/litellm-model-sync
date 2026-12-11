@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore LiteLlmModelSync.slnx
+      - run: dotnet build LiteLlmModelSync.slnx -c Release --no-restore
+      - run: dotnet test LiteLlmModelSync.slnx -c Release --no-build
+      - run: dotnet run --project src/LiteLlmModelSync -c Release --no-build -- docs check --output .

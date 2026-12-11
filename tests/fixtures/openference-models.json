@@ -1,0 +1,528 @@
+{
+  "data": [
+    {
+      "id": "DeepSeek-V4.1-Flash-1017",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "DeepSeek-V4.1-Flash-1017",
+      "parent": null,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "cache_read": "0.000000006",
+        "off_peak": {
+          "prompt": "0.00000015",
+          "completion": "0.0000006",
+          "cache_read": "0.000000003",
+          "discount_percent": 50,
+          "windows_utc": [
+            {
+              "start_hour": 14,
+              "end_hour": 24
+            }
+          ]
+        }
+      },
+      "context_length": 1048576,
+      "max_output_tokens": 384000,
+      "quota_multiplier": 2,
+      "quota_context_surcharge": {
+        "threshold_input_tokens": 262144,
+        "factor": 1.5
+      },
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "DeepSeek V4.1 Flash 1017",
+      "description": "DeepSeek V4.1 Flash 1017 snapshot with scheduled peak and off-peak pricing.",
+      "quantization": "FP8",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "DeepSeek-V4.1-Flash-1017-Free",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "DeepSeek-V4.1-Flash-1017-Free",
+      "parent": null,
+      "pricing": {
+        "prompt": "0",
+        "completion": "0",
+        "cache_read": "0"
+      },
+      "is_free": true,
+      "free_until": "2027-01-31",
+      "context_length": 1048576,
+      "max_output_tokens": 384000,
+      "quota_multiplier": 0,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "DeepSeek V4.1 Flash 1017 Free",
+      "description": "Free DeepSeek V4.1 Flash 1017 snapshot. No charge.",
+      "quantization": "FP8",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "DeepSeek-V4.1-Flash-1017-Uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "DeepSeek-V4.1-Flash-1017-Uncensored",
+      "parent": null,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "cache_read": "0.0000001"
+      },
+      "context_length": 1048576,
+      "max_output_tokens": 384000,
+      "quota_multiplier": 1,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "DeepSeek V4.1 Flash 1017 Uncensored",
+      "description": "DeepSeek V4.1 Flash 1017 uncensored variant with vision input and tool calls.",
+      "quantization": "FP8",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "Inkling-2-Mini-Uncensored-Free",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "Inkling-2-Mini-Uncensored-Free",
+      "parent": null,
+      "pricing": {
+        "prompt": "0",
+        "completion": "0",
+        "cache_read": "0"
+      },
+      "is_free": true,
+      "free_until": "2026-12-31",
+      "context_length": 262144,
+      "max_output_tokens": 65536,
+      "quota_multiplier": 0,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "Inkling 2 Mini Uncensored Free",
+      "description": "Inkling 2 Mini Uncensored free tier from Openference Labs. Text and image in, text out, with tool calls. Reasoning is always on and counts toward output tokens. Refusal behaviour is reduced, not absent.",
+      "quantization": "NVFP4/MXFP8",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "medium",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "Inkling-2-Mini-Uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "Inkling-2-Mini-Uncensored",
+      "parent": null,
+      "pricing": {
+        "prompt": "0.00000015",
+        "completion": "0.0000005",
+        "cache_read": "0.000000015",
+        "off_peak": {
+          "prompt": "0.000000075",
+          "completion": "0.00000025",
+          "cache_read": "0.0000000075",
+          "discount_percent": 50,
+          "windows_utc": [
+            {
+              "start_hour": 0,
+              "end_hour": 24
+            }
+          ]
+        }
+      },
+      "context_length": 262144,
+      "max_output_tokens": 65536,
+      "quota_multiplier": 1,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "Inkling 2 Mini Uncensored",
+      "description": "Inkling 2 Mini Uncensored from Openference Labs. Text and image in, text out, with tool calls. Reasoning is always on and counts toward output tokens. Refusal behaviour is reduced, not absent.",
+      "quantization": "NVFP4/MXFP8",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "medium",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "Qwen4-35B-A3B-Uncensored-Free",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "Qwen4-35B-A3B-Uncensored-Free",
+      "parent": null,
+      "pricing": {
+        "prompt": "0",
+        "completion": "0",
+        "cache_read": "0"
+      },
+      "is_free": true,
+      "free_until": "2026-12-11",
+      "context_length": 262144,
+      "max_output_tokens": 65536,
+      "quota_multiplier": 0,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "Qwen4 35B A3B Uncensored Free",
+      "description": "Qwen4 35B A3B Uncensored free tier, a limited-time test: Openference Labs' own reduced-refusal (uncensored) build of Qwen's open-weights model, served from an INT4 (W4A16) quantization of the edited weights with Qwen's FP8 n-gram table, so output can differ from the full-precision weights. 262,144-token context window (input plus output; Qwen's own API offers 1M). Text and image in, text out, with tool calls. Reasoning is on by default and can be switched off or set to low, high or max; it counts toward output tokens. Refusal behaviour is reduced, not absent.",
+      "quantization": "INT4/BF16",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "Qwen4-35B-A3B-Uncensored",
+      "object": "model",
+      "created": 0,
+      "owned_by": "openference",
+      "permission": [],
+      "root": "Qwen4-35B-A3B-Uncensored",
+      "parent": null,
+      "pricing": {
+        "prompt": "0.00000006",
+        "completion": "0.00000036",
+        "cache_read": "0.000000003",
+        "off_peak": {
+          "prompt": "0.00000003",
+          "completion": "0.00000018",
+          "cache_read": "0.0000000015",
+          "discount_percent": 50,
+          "windows_utc": [
+            {
+              "start_hour": 0,
+              "end_hour": 24
+            }
+          ]
+        }
+      },
+      "context_length": 262144,
+      "max_output_tokens": 65536,
+      "quota_multiplier": 1,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      },
+      "display_name": "Qwen4 35B A3B Uncensored",
+      "description": "Qwen4 35B A3B Uncensored, served as Openference Labs' own reduced-refusal (uncensored) build of Qwen's open-weights model: an INT4 (W4A16) quantization of the edited weights with Qwen's FP8 n-gram table, so output can differ from the full-precision weights. 262,144-token context window (Qwen's own API offers 1M). Text and image in, text out, with tool calls. Reasoning is on by default and can be switched off or set to low, high or max; it counts toward output tokens. Refusal behaviour is reduced, not absent.",
+      "quantization": "INT4/BF16",
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high",
+          "low"
+        ]
+      }
+    },
+    {
+      "id": "Llama 4 Scout",
+      "context_length": 131072,
+      "architecture": {
+        "modality": "text+image->text",
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": {
+        "prompt": "0.00000027",
+        "completion": "0.00000085",
+        "off_peak": {
+          "prompt": "0.000000027",
+          "completion": "0.000000085",
+          "discount_percent": 90,
+          "windows_utc": [
+            {
+              "start_hour": 0,
+              "end_hour": 24
+            }
+          ]
+        }
+      },
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "attachment": true
+      }
+    },
+    {
+      "id": "Gemini 3.1 Flash Image",
+      "context_length": 131072,
+      "architecture": {
+        "modality": "text->image",
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "image"
+        ]
+      },
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "image"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0.00006"
+      },
+      "capabilities": {
+        "tool_calling": true,
+        "vision": false,
+        "attachment": false
+      }
+    },
+    {
+      "id": "DeepSeek-V4-Pro-0813",
+      "context_length": 655360,
+      "architecture": {
+        "modality": "text->text",
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": {
+        "prompt": "0.00000132",
+        "completion": "0.00000396",
+        "cache_read": "0.000000132",
+        "off_peak": {
+          "prompt": "0.00000066",
+          "completion": "0.00000198",
+          "cache_read": "0.000000066",
+          "discount_percent": 50,
+          "windows_utc": [
+            {
+              "start_hour": 14,
+              "end_hour": 24
+            }
+          ]
+        }
+      },
+      "capabilities": {
+        "tool_calling": true,
+        "vision": false,
+        "attachment": false
+      },
+      "max_output_tokens": 384000,
+      "reasoning": {
+        "supported": true,
+        "control": "effort",
+        "supported_efforts": [
+          "max",
+          "high"
+        ]
+      }
+    }
+  ]
+}

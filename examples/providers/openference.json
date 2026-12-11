@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "openference",
+  "displayName": "Openference",
+  "enabled": true,
+  "catalog": {
+    "url": "https://api.openference.com/v1/models",
+    "method": "GET",
+    "modelsPath": "$.data",
+    "modelIdPath": "$.id",
+    "authentication": {
+      "type": "none"
+    },
+    "eligibility": {
+      "path": "$.output_modalities",
+      "contains": "text"
+    }
+  },
+  "litellm": {
+    "adapter": "custom_openai",
+    "apiBase": "https://api.openference.com/v1",
+    "modelTemplate": "custom_openai/{modelId}"
+  },
+  "naming": {
+    "strategy": "organization-deduplicate",
+    "lowercase": true,
+    "replaceSpaces": "-",
+    "preserveRoutingSuffixes": true
+  },
+  "sync": {
+    "enabled": true
+  },
+  "metadata": {
+    "mode": {
+      "constant": "chat"
+    },
+    "max_input_tokens": {
+      "path": "$.context_length",
+      "type": "integer"
+    },
+    "max_output_tokens": {
+      "path": "$.max_output_tokens",
+      "type": "integer"
+    },
+    "max_tokens": {
+      "path": "$.max_output_tokens",
+      "type": "integer"
+    },
+    "supports_vision": {
+      "path": "$.capabilities.vision",
+      "type": "boolean"
+    },
+    "supports_function_calling": {
+      "path": "$.capabilities.tool_calling",
+      "type": "boolean"
+    },
+    "supports_reasoning": {
+      "path": "$.reasoning.supported",
+      "type": "boolean"
+    },
+    "reasoning_effort_levels": {
+      "path": "$.reasoning.supported_efforts",
+      "type": "string-array"
+    },
+    "input_cost_per_token": {
+      "path": "$.pricing.prompt",
+      "type": "decimal"
+    },
+    "output_cost_per_token": {
+      "path": "$.pricing.completion",
+      "type": "decimal"
+    },
+    "cache_read_input_token_cost": {
+      "path": "$.pricing.cache_read",
+      "type": "decimal"
+    },
+    "supports_prompt_caching": {
+      "path": "$.pricing.cache_read",
+      "exists": true
+    },
+    "off_peak_pricing": {
+      "path": "$.pricing.off_peak",
+      "type": "daily-off-peak",
+      "windowsPath": "$.windows_utc",
+      "startHourPath": "$.start_hour",
+      "endHourPath": "$.end_hour",
+      "rates": {
+        "input_cost_per_token": "$.prompt",
+        "output_cost_per_token": "$.completion",
+        "cache_read_input_token_cost": "$.cache_read"
+      }
+    }
+  },
+  "diagnostics": {
+    "expiryPath": "$.free_until"
+  }
+}

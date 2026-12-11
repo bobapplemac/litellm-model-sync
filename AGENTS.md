@@ -1,0 +1,12 @@
+# Coding agent instructions
+
+Read SPEC.md in full before implementation. This is a tiny administrative utility, not an enterprise integration platform. KISS. Prefer readable ordinary C# over elaborate architecture. One executable project, one test project; no GUI, web server, database, service bus, plugin framework, scripting language, hot reload, or unnecessary packages. Use .NET 10, NLog, Tomlyn, System.Text.Json, System.CommandLine, Generic Host, xUnit. Keep providers declarative JSON/JSONC and settings TOML. New ordinary JSON providers must not require compilation. Embedded manifests are defaults; external files replace them by ID per operation.
+
+1. Start with Phase 0 in SPEC.md. Verify API behavior against documented/pinned LiteLLM and safe test deployments. Record unresolved items honestly in docs/COMPATIBILITY.md. Do not connect to the user's production gateway or mutate models without explicit approval. Never require live credentials for normal tests or docs.
+2. Implement fixture-driven normalization and local config/CLI validation, then inspect/add/sync, then worker/state/locking. Keep optional disable feature gated on verified API semantics. Implement missing features only when needed by the spec or real provider fixtures.
+3. Protect user edits, preserve unknown vs false vs zero, avoid duplicate registration, and never delete deployments. Use dedicated management credentials and redact all secrets. Do not access LiteLLM DB or internal encryption.
+4. Generate help from actual command definitions; generate config example, schema, provider reference, CLI reference and exported examples from actual source. Do not hand-maintain generated artifacts. `make docs-check` and the native equivalent must detect staleness offline. Use Make only as convenience.
+5. Keep build/test/docs runnable with dotnet CLI alone. Validate both container architectures before claiming support. Use conventional exit codes, logs stderr, command output stdout. Pin compatible package versions. Keep LF and UTF-8.
+6. Report tests executed, failures, assumptions, blockers and unverified live behavior at each milestone. Avoid speculative infrastructure. Do not rewrite this design without a concrete reason and explicit disclosure.
+
+The initial manifests are illustrative source seeds; revise them against real fixtures and the generated schema as needed. SPEC.md governs behavior. Do not pretend unimplemented commands or generated files already exist.
