@@ -81,6 +81,8 @@ public sealed class PhaseOneTests : IDisposable
     [InlineData("openrouter", "qwen/qwen4-max", "openrouter/qwen4-max")]
     [InlineData("openrouter", "z-ai/glm-5.4", "openrouter/z-ai-glm-5.4")]
     [InlineData("openference", "Qwen3.8 27b", "openference/qwen3.8-27b")]
+    [InlineData("aimlapi", "aimlapi/deepseek-v4.1-flash-1214-uncensored", "aimlapi/deepseek-v4.1-flash-1214-uncensored")]
+    [InlineData("aimlapi", "AIMLAPI/ergo-1.0-uncensored", "aimlapi/ergo-1.0-uncensored")]
     public void AliasPreservesRevisionSuffixAndExactInferenceIdentity(string provider, string id, string expected)
         => Assert.Equal(expected, Catalog.Alias(Definition(provider), id));
 

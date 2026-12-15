@@ -46,14 +46,17 @@ Mapping operations v1: path or constant or coalesce (ordered paths), type conver
 
 Default LiteLLM named credential = logical provider ID (not API secret). Optional manifest credentialName override. Provider recognition: explicit association where stored, then matching named credential, then unambiguous adapter + normalized API base, then explicit unambiguous prefix if safe. Conflicting evidence skips model with warning. Use deployed litellm_params.model and credential, not display alias, for matching. Preserve exact upstream case, whitespace, revision and routing suffix. Adapter prefix is stripped for lookup; only configured suffixes (e.g. :floor, :nitro) stripped for lookup, not inference. Match exact ID then unique configured canonical IDs; ambiguous matches error. Do not assume a provider's catalog describes every possible deployment.
 
-Alias convention for new registration: `<provider>/<normalized-model-name>`. For organization/model IDs, remove duplicate org if model already starts with org at a meaningful boundary (including digit/version boundary, e.g. qwen/qwen4-max); otherwise prepend org plus dash. Case-insensitive matching, lowercase alias, whitespace to dash, preserve revision/quantization/suffix. Keep original ID in adapter model template. Organization-less IDs simply normalized. Examples:
+Alias convention for new registration: `<provider>/<normalized-model-name>`. For organization/model IDs, omit the organization if it equals the provider ID or if the model already starts with it at a meaningful boundary (including digit/version boundary, e.g. qwen/qwen4-max). Otherwise prepend the organization plus a dash. Case-insensitive matching, lowercase alias, whitespace to dash, preserve revision/quantization/suffix. Keep original ID in adapter model template. Organization-less IDs simply normalized. Examples:
 - openrouter + deepseek/deepseek-v4.1-flash-1017 => openrouter/deepseek-v4.1-flash-1017
 - openrouter + amazon/ergo-1.0:floor => openrouter/amazon-ergo-1.0:floor
 - openrouter + z-ai/glm-5.4 => openrouter/z-ai-glm-5.4 (override allowed)
 - openrouter + qwen/qwen4-max => openrouter/qwen4-max
 - openference + Qwen3.8 27b => openference/qwen3.8-27b
+- aimlapi + aimlapi/ergo-1.0-uncensored => aimlapi/ergo-1.0-uncensored
 
 Registration uses correct adapter, inference base, model template, named credential, public alias and mapped model_info. A bare `{modelId}` template stores the upstream ID and sets `litellm_params.custom_llm_provider` explicitly. Verify credential exists and association persists; read back result. Check equivalent deployment by provider/upstream identity and relevant routing parameters before create; don't silently create load balanced duplicates. On ambiguous POST timeout, re-read before any retry. Never register entire catalog automatically.
+
+For new OpenAI-compatible providers without a dedicated LiteLLM adapter, use the provider ID as both the default LiteLLM named credential and the public alias prefix. Use `custom_openai` as the adapter and the bare `{modelId}` template for the LiteLLM model name. An explicit credential name override selects a different credential without changing the public alias prefix.
 
 ## 6. Synchronization and ownership
 

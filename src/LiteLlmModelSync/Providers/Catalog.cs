@@ -166,8 +166,9 @@ internal static partial class Catalog
         {
             string org = id[..slash];
             string model = id[(slash + 1)..];
-            bool repeated = model.StartsWith(org, StringComparison.OrdinalIgnoreCase)
-                && (model.Length == org.Length || !char.IsLetter(model[org.Length]));
+            bool repeated = org.Equals(provider.Id, StringComparison.OrdinalIgnoreCase)
+                || (model.StartsWith(org, StringComparison.OrdinalIgnoreCase)
+                    && (model.Length == org.Length || !char.IsLetter(model[org.Length])));
             name = repeated ? model : org + "-" + model;
         }
         name = Whitespace().Replace(name.Trim().Replace('/', '-'), provider.Naming.ReplaceSpaces);

@@ -10,6 +10,8 @@ Paths support `$`, dot properties with ASCII identifier names including hyphens,
 
 `litellm.modelTemplate` accepts `<adapter>/{modelId}` or `{modelId}`. The bare template stores the exact upstream ID as the LiteLLM model name and sets `litellm_params.custom_llm_provider` to the configured adapter. Both forms are recognized for existing deployments.
 
+For an OpenAI-compatible provider without a dedicated LiteLLM adapter, use `custom_openai` with the bare template. The provider ID is the public alias prefix and the default named credential. Setting `litellm.credentialName` selects a different credential without changing the public alias prefix.
+
 Choose exactly one source per mapping. `{"path":"$.limit"}` reads one value, `{"constant":"chat"}` supplies a value, and `{"coalesce":["$.limits.output","$.max_output"]}` selects the first non-null value, including zero or false.
 
 Next, an optional predicate produces a boolean. `{"path":"$.modalities","contains":"image","exhaustive":true}` returns false for a present list without the item. Without `exhaustive`, a non-match is unknown. `{"path":"$.pricing.cache_read","exists":true}` treats any non-null value as present. `{"path":"$.mode","equals":"vision"}` compares JSON scalar values. A missing or null input is unknown.

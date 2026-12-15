@@ -15,7 +15,7 @@
   "litellm": {
     "adapter": "custom_openai",
     "apiBase": "https://example.com/v1",
-    "modelTemplate": "custom_openai/{modelId}"
+    "modelTemplate": "{modelId}"
   },
   "naming": {
     "strategy": "organization-deduplicate"

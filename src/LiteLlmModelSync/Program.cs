@@ -250,7 +250,7 @@ internal static class Program
           "litellm": {
             "adapter": "custom_openai",
             "apiBase": "https://example.com/v1",
-            "modelTemplate": "custom_openai/{modelId}"
+            "modelTemplate": "{modelId}"
           },
           "naming": { "strategy": "organization-deduplicate" },
           "sync": { "enabled": true },
@@ -274,6 +274,8 @@ internal static class Program
         `matching.alternateIdPaths` selects scalar alternate IDs. `matching.aliasIdsPath` selects an upstream array of aliases for the exact catalog ID. Exact IDs take precedence, and an ambiguous alternate match is an error. An existing deployment that uses an upstream alias can be synchronized without changing its routing. Use the exact catalog ID when adding a model. If an existing deployment already uses an upstream alias for that model, use sync with its deployment ID.
 
         `litellm.modelTemplate` accepts `<adapter>/{modelId}` or `{modelId}`. The bare template stores the exact upstream ID as the LiteLLM model name and sets `litellm_params.custom_llm_provider` to the configured adapter. Both forms are recognized for existing deployments.
+
+        For an OpenAI-compatible provider without a dedicated LiteLLM adapter, use `custom_openai` with the bare template. The provider ID is the public alias prefix and the default named credential. Setting `litellm.credentialName` selects a different credential without changing the public alias prefix.
 
         Choose exactly one source per mapping. `{"path":"$.limit"}` reads one value, `{"constant":"chat"}` supplies a value, and `{"coalesce":["$.limits.output","$.max_output"]}` selects the first non-null value, including zero or false.
 
