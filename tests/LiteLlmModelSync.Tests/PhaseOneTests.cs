@@ -86,6 +86,29 @@ public sealed class PhaseOneTests : IDisposable
     public void AliasPreservesRevisionSuffixAndExactInferenceIdentity(string provider, string id, string expected)
         => Assert.Equal(expected, Catalog.Alias(Definition(provider), id));
 
+    [Theory]
+    [InlineData("aimlapi", "aimlapi/deepseek-v4.1-flash-1214-uncensored", "DeepSeek V4.1 Flash 1214 Uncensored")]
+    [InlineData("aimlapi", "aimlapi/ergo-1.0-uncensored", "Ergo 1.0 Uncensored")]
+    [InlineData("openrouter", "deepseek/deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash 1017")]
+    [InlineData("openference", "DeepSeek-V4.1-Flash-1017-Free", "DeepSeek V4.1 Flash 1017 Free")]
+    [InlineData("openference", "Llama 4 Scout", null)]
+    [InlineData("openuncensored", "hermes-4-405b", null)]
+    public void CatalogTitlesUseOnlyAdvertisedLabels(string provider, string id, string? expected)
+    {
+        var model = Assert.Single(CatalogFixture(provider).Models, candidate => candidate.Id == id);
+        Assert.Equal(expected, model.ModelInfo.GetValueOrDefault("display_name"));
+    }
+
+    [Theory]
+    [InlineData("  deepseek: DeepSeek V4.1 Flash  ", "DeepSeek V4.1 Flash")]
+    [InlineData("Qwen: Qwen4 Max", "Qwen4 Max")]
+    [InlineData("OpenAI: GPT-6.3 Astra", "OpenAI: GPT-6.3 Astra")]
+    public void DisplayNameDropsOnlyRepeatedPublishers(string catalogTitle, string expected)
+    {
+        var source = JsonSerializer.SerializeToElement(new { name = catalogTitle });
+        Assert.Equal(expected, Metadata.Evaluate("display_name", new(Path: "$.name"), source));
+    }
+
     [Fact]
     public void MappingDistinguishesUnknownFromEmptyFalseAndZero()
     {

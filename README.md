@@ -30,6 +30,8 @@ dotnet run --project src/LiteLlmModelSync -- sync openference
 
 `sync` fills missing values and refreshes fields previously written and verified by the application. `--force` refreshes eligible mapped values that are available from the catalog. Add `--deployment-id` when multiple deployments match a targeted model or alias. The commands re-read before PATCH and verify afterward. LiteLLM 1.112.2 leaves a race with concurrent external edits between those checks. Dry runs read the catalog and gateway and report the changes without writing either LiteLLM or local state. Manual edits and clears to tracked fields are preserved. Use `--force` to restore ownership for eligible mapped fields.
 
+AI/ML API, OpenRouter, and Openference supply display labels where their catalogs publish a title. Manually set or cleared display labels are preserved even during forced sync.
+
 ## Worker and state
 
 Start the worker with `dotnet run --project src/LiteLlmModelSync -- run` or omit the command. It reconciles on startup and polls on the configured interval. It reloads provider definitions and caches catalogs and selected detail responses in memory. A manual `sync` fetches relevant catalogs afresh. Run one worker per gateway.

@@ -28,7 +28,8 @@
       ],
       "info": {
         "contextLength": 1050000,
-        "outputMax": 128000
+        "outputMax": 128000,
+        "name": "GPT-6.3 Astra"
       }
     },
     {
@@ -57,7 +58,59 @@
       ],
       "info": {
         "contextLength": 128000,
-        "outputMax": 16384
+        "outputMax": 16384,
+        "name": "GPT-4o"
+      }
+    },
+    {
+      "id": "aimlapi/deepseek-v4.1-flash-1214-uncensored",
+      "type": "openai/chat-completions",
+      "aliases": [
+        "deepseek-v4.1-flash-1214-uncensored"
+      ],
+      "modalities": {
+        "input": [
+          "image",
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "reasoning",
+        "streaming",
+        "structured_output",
+        "tools",
+        "vision"
+      ],
+      "info": {
+        "contextLength": 1000000,
+        "name": "DeepSeek V4.1 Flash 1214 Uncensored"
+      }
+    },
+    {
+      "id": "aimlapi/ergo-1.0-uncensored",
+      "type": "openai/chat-completions",
+      "aliases": [
+        "ergo-1.0-uncensored"
+      ],
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "streaming",
+        "structured_output",
+        "tools"
+      ],
+      "info": {
+        "contextLength": 1000000,
+        "name": "Ergo 1.0 Uncensored"
       }
     }
   ]

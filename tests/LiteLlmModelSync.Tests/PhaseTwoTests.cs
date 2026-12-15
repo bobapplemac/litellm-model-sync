@@ -378,11 +378,43 @@ public sealed class PhaseTwoTests : IDisposable
         Assert.Equal(apiBase, (string?)parameters["api_base"]);
         Assert.Equal(provider, (string?)parameters["litellm_credential_name"]);
         Assert.Null(parameters["input_cost_per_token"]);
+        Assert.Equal(provider == "aimlapi" ? "GPT-4o" : null, (string?)row["model_info"]!["display_name"]);
         Assert.Equal(context, (int?)row["model_info"]!["max_input_tokens"]);
         Assert.Equal(vision, (bool?)row["model_info"]!["supports_vision"]);
         Assert.Equal(provider == "aimlapi" ? 16_384 : (int?)null, (int?)row["model_info"]!["max_output_tokens"]);
         Assert.Equal(0, Cli(server, "sync", provider).Code);
         Assert.DoesNotContain(server.Calls, c => c.Method == "PATCH");
+    }
+
+    [Fact]
+    public void SyncRefreshesOwnedDisplayNamesAndPreservesManualLabelsAndClears()
+    {
+        using var server = new Server();
+        var row = server.AddFixture();
+        var info = row["model_info"]!;
+        Assert.Equal(0, Cli(server, "sync", "openrouter").Code);
+        Assert.Equal("DeepSeek V4.1 Flash 1017", (string?)info["display_name"]);
+
+        var catalog = JsonNode.Parse(Server.Fixture("openrouter-models"))!;
+        var source = catalog["data"]![0]!;
+        source["name"] = "DeepSeek: DeepSeek Flash";
+        server.RouterJson = catalog.ToJsonString();
+        Assert.Equal(0, Cli(server, "sync", "openrouter").Code);
+        Assert.Equal("DeepSeek Flash", (string?)info["display_name"]);
+
+        source.AsObject().Remove("name");
+        server.RouterJson = catalog.ToJsonString();
+        Assert.Equal(0, Cli(server, "sync", "openrouter").Code);
+        Assert.Equal("DeepSeek Flash", (string?)info["display_name"]);
+
+        source["name"] = "DeepSeek: DeepSeek Flash";
+        server.RouterJson = catalog.ToJsonString();
+        info["display_name"] = "My DeepSeek";
+        Assert.Equal(0, Cli(server, "sync", "openrouter", "--force").Code);
+        Assert.Equal("My DeepSeek", (string?)info["display_name"]);
+        info.AsObject().Remove("display_name");
+        Assert.Equal(0, Cli(server, "sync", "openrouter", "--force").Code);
+        Assert.Null(info["display_name"]);
     }
 
     [Fact]

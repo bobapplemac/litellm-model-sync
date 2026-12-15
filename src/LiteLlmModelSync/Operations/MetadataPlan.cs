@@ -14,7 +14,9 @@ internal sealed record MetadataPlan(Dictionary<string, object> Info, Dictionary<
         var notes = model.Warnings.ToList();
         var plan = new MetadataPlan(info, prices, notes);
 
-        bool CanWrite(string field, JsonElement current) => force || ownership?.Overrides.Contains(field) != true
+        bool CanForce(string field) => force && field != Metadata.DisplayNameField;
+
+        bool CanWrite(string field, JsonElement current) => CanForce(field) || ownership?.Overrides.Contains(field) != true
             && (!Metadata.Present(current) || ownership?.Written.ContainsKey(field) == true);
 
         void PlanField(Dictionary<string, object> changes, string field, JsonElement current, JsonElement explicitValue, object value)
@@ -22,12 +24,12 @@ internal sealed record MetadataPlan(Dictionary<string, object> Info, Dictionary<
             if (!CanWrite(field, current))
                 return;
             // A forced restoration can re-establish an explicitly cleared price even when discovery still mirrors the same rate.
-            if (force && ownership?.Overrides.Contains(field) == true && !Metadata.Present(explicitValue))
+            if (CanForce(field) && ownership?.Overrides.Contains(field) == true && !Metadata.Present(explicitValue))
                 current = explicitValue;
             var desired = JsonSerializer.SerializeToElement(value);
             if (!Equal(current, desired, field))
                 changes.Add(field, value);
-            else if (force && ownership?.Written.ContainsKey(field) != true && Equal(explicitValue, desired, field))
+            else if (CanForce(field) && ownership?.Written.ContainsKey(field) != true && Equal(explicitValue, desired, field))
                 plan.Adopt[field] = value;
         }
         if (!exact)
@@ -75,6 +77,8 @@ internal sealed record MetadataPlan(Dictionary<string, object> Info, Dictionary<
 
         foreach (var (field, value) in model.ModelInfo)
         {
+            if (field == Metadata.DisplayNameField && !exact)
+                continue;
             if (field == "off_peak_pricing" && (!priceEligible || !compatibleBase))
             {
                 notes.Add("The advertised off-peak schedule was left unapplied.");

@@ -275,6 +275,8 @@ internal static class Program
 
         `litellm.modelTemplate` accepts `<adapter>/{modelId}` or `{modelId}`. The bare template stores the exact upstream ID as the LiteLLM model name and sets `litellm_params.custom_llm_provider` to the configured adapter. Both forms are recognized for existing deployments.
 
+        Map `display_name` to a catalog title when one is available. The value must be a nonblank string without control characters. The sidecar trims surrounding whitespace and removes a colon-separated publisher prefix when the title repeats that publisher, such as `DeepSeek: DeepSeek V4.1 Flash`. It writes the label to `model_info.display_name` for exact catalog matches and preserves manually set or cleared labels, including during forced sync. The public alias remains the routing identifier.
+
         For an OpenAI-compatible provider without a dedicated LiteLLM adapter, use `custom_openai` with the bare template. The provider ID is the public alias prefix and the default named credential. Setting `litellm.credentialName` selects a different credential without changing the public alias prefix.
 
         Choose exactly one source per mapping. `{"path":"$.limit"}` reads one value, `{"constant":"chat"}` supplies a value, and `{"coalesce":["$.limits.output","$.max_output"]}` selects the first non-null value, including zero or false.

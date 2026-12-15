@@ -38,6 +38,9 @@
     "mode": {
       "constant": "chat"
     },
+    "display_name": {
+      "path": "$.name"
+    },
     "max_input_tokens": {
       "path": "$.context_length",
       "type": "integer"

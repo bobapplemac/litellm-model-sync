@@ -6,9 +6,12 @@ namespace LiteLlmModelSync;
 
 internal static partial class Metadata
 {
+    public const string DisplayNameField = "display_name";
+
     public static IReadOnlyDictionary<string, string> Fields { get; } = new Dictionary<string, string>
     {
         ["mode"] = "string",
+        [DisplayNameField] = "string",
         ["max_input_tokens"] = "integer",
         ["max_output_tokens"] = "integer",
         ["max_tokens"] = "integer",
@@ -120,7 +123,7 @@ internal static partial class Metadata
         if (rule.Coalesce is { } paths)
             value = paths.Select(p => Read(row, p)).FirstOrDefault(Present);
         if (!Present(value))
-            return Present(rule.Default) ? ConvertValue(field, rule.Default) : null;
+            return Present(rule.Default) ? ConvertMappedValue(field, rule.Default) : null;
 
         if (rule.Exists == true)
             return true;
@@ -145,7 +148,24 @@ internal static partial class Metadata
         }
         return Fields[field] == "daily-off-peak"
             ? Schedule(rule, value)
-            : ConvertValue(field, value, rule.Multiply, rule.Divide);
+            : ConvertMappedValue(field, value, rule.Multiply, rule.Divide);
+    }
+
+    private static object ConvertMappedValue(string field, JsonElement value, decimal? multiply = null, decimal? divide = null)
+    {
+        object converted = ConvertValue(field, value, multiply, divide);
+        if (field != DisplayNameField)
+            return converted;
+
+        string title = ((string)converted).Trim();
+        int colon = title.IndexOf(':');
+        if (colon <= 0)
+            return title;
+        string publisher = title[..colon].TrimEnd();
+        string modelTitle = title[(colon + 1)..].TrimStart();
+        return modelTitle.StartsWith(publisher, StringComparison.OrdinalIgnoreCase)
+            && (modelTitle.Length == publisher.Length || !char.IsLetter(modelTitle[publisher.Length]))
+            ? modelTitle : title;
     }
 
     private static object ConvertValue(string field, JsonElement value, decimal? multiply = null, decimal? divide = null)
@@ -170,6 +190,8 @@ internal static partial class Metadata
                     throw new FormatException();
                 string word = value.GetString()!;
                 if (field == "default_reasoning_effort" && !Efforts.Contains(word) || field == "mode" && word != "chat")
+                    throw new FormatException();
+                if (field == DisplayNameField && word.Any(char.IsControl))
                     throw new FormatException();
                 return word;
             case "string-array":

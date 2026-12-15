@@ -461,6 +461,7 @@
       "propertyNames": {
         "enum": [
           "mode",
+          "display_name",
           "max_input_tokens",
           "max_output_tokens",
           "max_tokens",
@@ -484,6 +485,49 @@
       },
       "properties": {
         "mode": {
+          "properties": {
+            "type": {
+              "const": "string"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/mapping"
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "contains"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "exists"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "equals"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "multiply"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "divide"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "display_name": {
           "properties": {
             "type": {
               "const": "string"
