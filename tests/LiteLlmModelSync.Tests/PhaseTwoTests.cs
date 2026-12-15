@@ -360,7 +360,7 @@ public sealed class PhaseTwoTests : IDisposable
 
     [Theory]
     [InlineData("aimlapi", "openai/gpt-4o", "aiml/openai/gpt-4o", "https://api.aimlapi.com/v1", "/v1/models?type=openai%2Fchat-completions&include=modalities,capabilities", 128_000, true)]
-    [InlineData("openuncensored", "hermes-4-405b", "custom_openai/hermes-4-405b", "https://api.openuncensored.com/v1", "/v1/models", 131_072, false)]
+    [InlineData("openuncensored", "hermes-4-405b", "hermes-4-405b", "https://api.openuncensored.com/v1", "/v1/models", 131_072, false)]
     public void AdditionalProviderRegistersAndSyncsCatalogMetadata(string provider, string id, string inferenceModel,
         string apiBase, string catalogPath, int context, bool vision)
     {
@@ -374,6 +374,7 @@ public sealed class PhaseTwoTests : IDisposable
         var row = Assert.Single(server.Rows.Values);
         var parameters = row["litellm_params"]!;
         Assert.Equal(inferenceModel, (string?)parameters["model"]);
+        Assert.Equal(provider == "openuncensored" ? "custom_openai" : null, (string?)parameters["custom_llm_provider"]);
         Assert.Equal(apiBase, (string?)parameters["api_base"]);
         Assert.Equal(provider, (string?)parameters["litellm_credential_name"]);
         Assert.Null(parameters["input_cost_per_token"]);
@@ -382,6 +383,27 @@ public sealed class PhaseTwoTests : IDisposable
         Assert.Equal(provider == "aimlapi" ? 16_384 : (int?)null, (int?)row["model_info"]!["max_output_tokens"]);
         Assert.Equal(0, Cli(server, "sync", provider).Code);
         Assert.DoesNotContain(server.Calls, c => c.Method == "PATCH");
+    }
+
+    [Fact]
+    public void OpenUncensoredRecognizesExistingPrefixedDeploymentWithoutChangingRouting()
+    {
+        using var server = new Server();
+        var row = server.AddFixture();
+        row["model_name"] = "openuncensored/hermes-4-405b";
+        var parameters = row["litellm_params"]!;
+        parameters["model"] = "custom_openai/hermes-4-405b";
+        parameters["custom_llm_provider"] = "custom_openai";
+        parameters["api_base"] = "https://api.openuncensored.com/v1";
+        parameters["litellm_credential_name"] = "openuncensored";
+
+        var inspected = Cli(server, "inspect", "openuncensored", "hermes-4-405b", "--json");
+        Assert.True(inspected.Code == 0, inspected.Error);
+        Assert.True((bool?)JsonNode.Parse(inspected.Output)!["source"]!["exactMatch"]);
+        var added = Cli(server, "add", "openuncensored", "hermes-4-405b");
+        Assert.True(added.Code == 0, added.Error);
+        Assert.DoesNotContain(server.Calls, c => c.Method == "POST");
+        Assert.Equal("custom_openai/hermes-4-405b", (string?)parameters["model"]);
     }
 
     [Fact]

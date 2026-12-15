@@ -6,7 +6,11 @@ namespace LiteLlmModelSync;
 
 internal sealed record CatalogModel(string Id, string Alias, string InferenceModel, string[] AlternateIds,
     int? AdvertisedContext, string? Expiry, bool ConditionalPricing, IReadOnlyDictionary<string, object> ModelInfo,
-    IReadOnlyDictionary<string, object> Pricing, IReadOnlyList<string> Warnings, string[] AliasIds);
+    IReadOnlyDictionary<string, object> Pricing, IReadOnlyList<string> Warnings, string[] AliasIds)
+{
+    public bool MatchesExact(string deployedModel, string adapter)
+        => deployedModel == Id || deployedModel == adapter + "/" + Id;
+}
 
 internal sealed record CatalogSnapshot(IReadOnlyList<CatalogModel> Models, IReadOnlySet<string> ObservedIds, bool HasCompleteEnvelope = false)
 {

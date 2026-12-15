@@ -141,7 +141,8 @@ internal static partial class ProviderManifest
         Require(IsId(d.Id), "id must be a lowercase provider identifier.");
         Require(!string.IsNullOrWhiteSpace(d.DisplayName), "displayName must be nonempty.");
         Require(IsId(d.LiteLlm.Adapter) && IsHttpUrl(d.LiteLlm.ApiBase), "litellm requires a valid adapter and an absolute HTTP or HTTPS apiBase.");
-        Require(d.LiteLlm.ModelTemplate == d.LiteLlm.Adapter + "/{modelId}", "modelTemplate must be the configured adapter followed by /{modelId}.");
+        Require(d.LiteLlm.ModelTemplate == "{modelId}" || d.LiteLlm.ModelTemplate == d.LiteLlm.Adapter + "/{modelId}",
+            "modelTemplate must be {modelId} or the configured adapter followed by /{modelId}.");
         Require(d.LiteLlm.CredentialName is null || !string.IsNullOrWhiteSpace(d.LiteLlm.CredentialName)
             && !d.LiteLlm.CredentialName.Any(char.IsControl) && !d.LiteLlm.CredentialName.Contains("${", StringComparison.Ordinal), "credentialName must be a nonempty literal name.");
         Require(d.Naming.Strategy == "organization-deduplicate" && d.Naming.PreserveRoutingSuffixes

@@ -27,7 +27,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
             throw new ConfigurationError("The requested model was not found in the eligible upstream catalog.");
 
         model = await api.Details(provider, model, cancellation);
-        bool exact = row is null || IsExact(row, model);
+        bool exact = row is null || model.MatchesExact(row.Model, provider.LiteLlm.Adapter);
         var plan = MetadataPlan.Build(model, row, false, exact, row is null ? null : state.Observe(row, provider));
         return Report(row is null ? "unregistered" : "inspect", provider, model, row?.Alias ?? model.Alias, row, plan, exact, false);
     }
@@ -82,6 +82,9 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
             ["api_base"] = provider.LiteLlm.ApiBase,
             ["litellm_credential_name"] = credential
         };
+        bool bareModel = provider.LiteLlm.ModelTemplate == "{modelId}";
+        if (bareModel)
+            parameters["custom_llm_provider"] = provider.LiteLlm.Adapter;
         var info = new Dictionary<string, object>(plan.Info)
         {
             ["id"] = id,
@@ -107,7 +110,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
         {
             var created = await api.Read(id, cancellation);
             if (created.Alias != requestedAlias || created.Provider != provider.Id || !Equivalent(created, provider, model)
-                || !created.CanWrite)
+                || !created.CanWrite || bareModel && (created.Model != model.Id || created.Adapter != provider.LiteLlm.Adapter))
                 throw new ConfigurationError("LiteLLM read-back did not verify the created deployment.");
             if (!state.Verify(created, provider, ownership, plan, uncertain))
                 throw new ConfigurationError("LiteLLM read-back did not verify the created metadata.");
@@ -202,7 +205,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
                     {
                         FieldValues fields = new(new Dictionary<string, object>(), new Dictionary<string, object>());
                         reports.Add(new(action, provider.Id, row.Model, row.Alias, row.Id,
-                            new(model?.Id ?? row.Model, model?.AdvertisedContext, model is not null && IsExact(row, model)),
+                            new(model?.Id ?? row.Model, model?.AdvertisedContext, model?.MatchesExact(row.Model, provider.LiteLlm.Adapter) == true),
                             null, fields, fields, [], dryRun));
                         continue;
                     }
@@ -221,7 +224,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
                             : await cache.Details(api, provider, model, cancellation);
                         details.Add(model.Id, detailed);
                     }
-                    bool exact = IsExact(row, detailed);
+                    bool exact = detailed.MatchesExact(row.Model, provider.LiteLlm.Adapter);
                     var plan = MetadataPlan.Build(detailed, row, force, exact, ownership);
                     string outcome = await Apply(provider, detailed, row, plan, force, exact, dryRun, cancellation);
                     reports.Add(Report(outcome, provider, detailed, row.Alias, row, plan, exact, dryRun));
@@ -328,7 +331,7 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
         var existing = equivalent.SingleOrDefault();
         if (rows.Any(x => x.Alias.Equals(alias, StringComparison.OrdinalIgnoreCase) && x.Id != existing?.Id))
             throw new ConfigurationError("The requested alias belongs to another deployment.");
-        if (rows.Any(x => x.Id != existing?.Id && IsExact(x, model) && (Associate(x).Provider?.Id == provider.Id
+        if (rows.Any(x => x.Id != existing?.Id && model.MatchesExact(x.Model, provider.LiteLlm.Adapter) && (Associate(x).Provider?.Id == provider.Id
             || Associate(x).Conflict && (x.Credential == Credential(provider) || x.Provider == provider.Id))))
             throw new ConfigurationError("A deployment for this upstream ID has conflicting routing or provider evidence.");
         return existing;
@@ -388,13 +391,12 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
     }
 
     private static string Credential(ProviderDefinition provider) => provider.LiteLlm.CredentialName ?? provider.Id;
-    private static bool IsExact(Deployment row, CatalogModel model) => row.Model == model.Id || row.Model == model.InferenceModel;
     private static bool MatchesId(Deployment row, ProviderDefinition? provider, string id)
         => row.Model == id || (row.Adapter ?? provider?.LiteLlm.Adapter) is { } adapter && row.Model == adapter + "/" + id
             || row.Adapter is null && provider is null && row.Model.EndsWith("/" + id, StringComparison.Ordinal)
                 && row.Model[..^(id.Length + 1)].IndexOf('/') < 0;
     private static bool Equivalent(Deployment row, ProviderDefinition provider, CatalogModel model)
-        => IsExact(row, model) && row.Credential == Credential(provider)
+        => model.MatchesExact(row.Model, provider.LiteLlm.Adapter) && row.Credential == Credential(provider)
             && (row.Adapter is null || row.Adapter == provider.LiteLlm.Adapter)
             && (row.ApiBase is null || SameBase(row.ApiBase, provider.LiteLlm.ApiBase));
 

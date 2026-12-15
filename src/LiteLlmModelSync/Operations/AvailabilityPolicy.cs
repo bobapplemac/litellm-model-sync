@@ -57,7 +57,7 @@ internal sealed class AvailabilityPolicy(ModelApi api, StateSession state, Provi
             Warn("An unfinished block status change requires operator review.");
         }
 
-        bool exact = model is not null && (row.Model == model.Id || row.Model == model.InferenceModel);
+        bool exact = model?.MatchesExact(row.Model, provider.LiteLlm.Adapter) == true;
         bool listed = exact || IsListed(row.Model, read.Snapshot);
         if (evidence.BlockedByApp && row.Blocked == false)
         {

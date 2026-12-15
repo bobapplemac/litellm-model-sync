@@ -53,7 +53,7 @@ Alias convention for new registration: `<provider>/<normalized-model-name>`. For
 - openrouter + qwen/qwen4-max => openrouter/qwen4-max
 - openference + Qwen3.8 27b => openference/qwen3.8-27b
 
-Registration uses correct adapter, inference base, model template, named credential, public alias and mapped model_info. Verify credential exists and association persists; read back result. Check equivalent deployment by provider/upstream identity and relevant routing parameters before create; don't silently create load balanced duplicates. On ambiguous POST timeout, re-read before any retry. Never register entire catalog automatically.
+Registration uses correct adapter, inference base, model template, named credential, public alias and mapped model_info. A bare `{modelId}` template stores the upstream ID and sets `litellm_params.custom_llm_provider` explicitly. Verify credential exists and association persists; read back result. Check equivalent deployment by provider/upstream identity and relevant routing parameters before create; don't silently create load balanced duplicates. On ambiguous POST timeout, re-read before any retry. Never register entire catalog automatically.
 
 ## 6. Synchronization and ownership
 

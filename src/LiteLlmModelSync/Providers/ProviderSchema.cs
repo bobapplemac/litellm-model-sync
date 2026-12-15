@@ -21,6 +21,8 @@ internal static class ProviderSchema
                     properties["schemaVersion"]!["const"] = 1;
                     properties["id"]!["pattern"] = ProviderManifest.IdPattern;
                 }
+                if (type == typeof(LiteLlmDefinition))
+                    properties["modelTemplate"]!["pattern"] = @"^([a-z][a-z0-9_-]{0,63}/)?\{modelId\}$";
                 if (type == typeof(CatalogDefinition) || type == typeof(RequestDefinition))
                 {
                     properties["method"]!["enum"] = Array("GET", "POST");
