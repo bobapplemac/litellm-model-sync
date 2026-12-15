@@ -1,5 +1,11 @@
 # LiteLLM compatibility and acceptance
 
+## AI/ML API and OpenUncensored
+
+- AI/ML API's public catalog returned 357 unique chat-completions records with the endpoint type filter and expanded modalities and capabilities. The unfiltered catalog can repeat an ID across endpoint types. The manifest uses `aiml/{modelId}` and the pinned adapter's `https://api.aimlapi.com/v1` base. Catalog aliases can match existing deployments for metadata sync. Pricing requires selecting the applicable fixed or variable units, thresholds and token basis, so the manifest leaves prices unmapped. [Catalog contract](https://docs.aimlapi.com/api-references/service-endpoints/complete-model-list) · [Pinned LiteLLM adapter](https://github.com/BerriAI/litellm/blob/9188ff7f8306f9be0ccf5f70fd6481d4c80c19ac/litellm/llms/aiml/chat/transformation.py)
+- OpenUncensored's public `/v1/models` returned 62 unique chat records. Image and video use separate endpoints. The manifest uses `custom_openai/{modelId}` with `https://api.openuncensored.com/v1` and maps context and vision. In the public detail response for `deepseek-v4.1-flash-1017-uncensored-thinking`, backend rates and tool support differed by backend. The manifest leaves rates and tool support unmapped. It also leaves output limits and reasoning efforts unknown. [OpenUncensored API docs](https://openuncensored.com/docs) · [LiteLLM OpenAI-compatible adapter docs](https://docs.litellm.ai/docs/providers/openai_compatible)
+- Neither catalog establishes the completeness required for automatic blocking. Registration and sync use fixture-backed HTTP tests. Live named-credential routing, inference, billing and client discovery for these providers remain unverified.
+
 ## Authorized development gateway
 
 The development gateway ran LiteLLM 1.112.2 with PostgreSQL-backed models enabled. The installed package and its local OpenAPI reported that version. This follow-up used the internal proxy over SSH; the SSH host key was accepted on first connection with the operator's approval. The live work used management APIs and the normal inference routes. It required no gateway restart or routing, credential rotation, Compose, network, or direct database application-data changes.

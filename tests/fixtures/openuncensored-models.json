@@ -1,0 +1,32 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "deepseek-v4.1-flash-1017-uncensored-thinking",
+      "modality": "text",
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "context_length": 1000000,
+      "pricing": {
+        "prompt": "0.00000028",
+        "completion": "0.000001"
+      },
+      "available": true
+    },
+    {
+      "id": "hermes-4-405b",
+      "modality": "text",
+      "input_modalities": [
+        "text"
+      ],
+      "context_length": 131072,
+      "pricing": {
+        "prompt": "0.000001",
+        "completion": "0.000003"
+      },
+      "available": true
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "aimlapi",
+  "displayName": "AI/ML API",
+  "enabled": true,
+  "catalog": {
+    "url": "https://api.aimlapi.com/v1/models?type=openai%2Fchat-completions&include=modalities,capabilities",
+    "method": "GET",
+    "modelsPath": "$.data",
+    "modelIdPath": "$.id",
+    "authentication": {
+      "type": "none"
+    },
+    "eligibility": {
+      "path": "$.modalities.output",
+      "contains": "text"
+    }
+  },
+  "litellm": {
+    "adapter": "aiml",
+    "apiBase": "https://api.aimlapi.com/v1",
+    "modelTemplate": "aiml/{modelId}"
+  },
+  "naming": {
+    "strategy": "organization-deduplicate",
+    "lowercase": true,
+    "replaceSpaces": "-",
+    "preserveRoutingSuffixes": true
+  },
+  "sync": {
+    "enabled": true
+  },
+  "metadata": {
+    "mode": {
+      "constant": "chat"
+    },
+    "max_input_tokens": {
+      "path": "$.info.contextLength",
+      "type": "integer"
+    },
+    "max_output_tokens": {
+      "path": "$.info.outputMax",
+      "type": "integer"
+    },
+    "max_tokens": {
+      "path": "$.info.outputMax",
+      "type": "integer"
+    },
+    "supports_vision": {
+      "path": "$.modalities.input",
+      "contains": "image"
+    },
+    "supports_function_calling": {
+      "path": "$.capabilities",
+      "contains": "tools"
+    },
+    "supports_parallel_function_calling": {
+      "path": "$.capabilities",
+      "contains": "parallel_tool_calls"
+    },
+    "supports_reasoning": {
+      "path": "$.capabilities",
+      "contains": "reasoning"
+    },
+    "supports_response_schema": {
+      "path": "$.capabilities",
+      "contains": "structured_output"
+    }
+  },
+  "matching": {
+    "aliasIdsPath": "$.aliases"
+  }
+}

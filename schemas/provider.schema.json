@@ -1179,6 +1179,11 @@
             "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_-]*|\\[(0|[1-9][0-9]{0,8})\\])*$",
             "maxLength": 256
           }
+        },
+        "aliasIdsPath": {
+          "type": "string",
+          "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_-]*|\\[(0|[1-9][0-9]{0,8})\\])*$",
+          "maxLength": 256
         }
       },
       "additionalProperties": false

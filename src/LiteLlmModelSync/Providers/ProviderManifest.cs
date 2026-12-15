@@ -26,7 +26,7 @@ internal sealed record LiteLlmDefinition(string Adapter, string ApiBase, string 
 internal sealed record NamingDefinition(string Strategy, bool Lowercase = true, string ReplaceSpaces = "-", bool PreserveRoutingSuffixes = true);
 internal sealed record SyncDefinition(bool Enabled = true, int? RefreshIntervalSeconds = null, string? MissingModelPolicy = null,
     int? MissingModelConfirmations = null, bool? AutoReenableMissingModels = null);
-internal sealed record MatchingDefinition(string[]? StripSuffixes = null, string[]? AlternateIdPaths = null);
+internal sealed record MatchingDefinition(string[]? StripSuffixes = null, string[]? AlternateIdPaths = null, string? AliasIdsPath = null);
 internal sealed record DiagnosticDefinition(string? ExpiryPath = null, string? ConditionalPricingPath = null);
 internal sealed record MappingRule(string? Path = null, string[]? Coalesce = null,
     string? Type = null, string? Contains = null, bool? Exists = null,
@@ -154,6 +154,7 @@ internal static partial class ProviderManifest
         Require(d.Matching?.StripSuffixes?.All(s => s is not null && s.Length > 1 && s[0] == ':' && !s.Any(char.IsWhiteSpace)) != false,
             "Invalid matching.stripSuffixes.");
         Require(d.Matching?.AlternateIdPaths?.All(IsPath) != false, "Invalid matching.alternateIdPaths.");
+        Require(d.Matching?.AliasIdsPath is not { } aliasPath || IsPath(aliasPath), "Invalid matching.aliasIdsPath.");
         if (d.Diagnostics is { } diagnostics)
         {
             Require(diagnostics.ExpiryPath is null || IsPath(diagnostics.ExpiryPath), "Invalid diagnostics.expiryPath.");

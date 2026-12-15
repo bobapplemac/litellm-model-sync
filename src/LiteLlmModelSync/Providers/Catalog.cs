@@ -6,7 +6,7 @@ namespace LiteLlmModelSync;
 
 internal sealed record CatalogModel(string Id, string Alias, string InferenceModel, string[] AlternateIds,
     int? AdvertisedContext, string? Expiry, bool ConditionalPricing, IReadOnlyDictionary<string, object> ModelInfo,
-    IReadOnlyDictionary<string, object> Pricing, IReadOnlyList<string> Warnings);
+    IReadOnlyDictionary<string, object> Pricing, IReadOnlyList<string> Warnings, string[] AliasIds);
 
 internal sealed record CatalogSnapshot(IReadOnlyList<CatalogModel> Models, IReadOnlySet<string> ObservedIds, bool HasCompleteEnvelope = false)
 {
@@ -32,7 +32,8 @@ internal sealed record CatalogSnapshot(IReadOnlyList<CatalogModel> Models, IRead
             if (exact is not null || ObservedIds.Contains(upstreamId))
                 return exact;
         }
-        var found = Models.Where(x => x.AlternateIds.Contains(upstreamId, StringComparer.Ordinal)).Take(2).ToArray();
+        var found = Models.Where(x => x.AlternateIds.Contains(upstreamId, StringComparer.Ordinal)
+            || x.AliasIds.Contains(upstreamId, StringComparer.Ordinal)).Take(2).ToArray();
         return found.Length > 1 ? throw new ConfigurationError("Ambiguous catalog identifier.") : found.SingleOrDefault();
     }
 }
@@ -92,6 +93,20 @@ internal static partial class Catalog
         string[] alternate = provider.Matching?.AlternateIdPaths?.Select(p => Metadata.Read(row, p))
             .Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!)
             .Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.Ordinal).ToArray() ?? [];
+        string[] aliases = [];
+        JsonElement aliasValues = provider.Matching?.AliasIdsPath is { } aliasPath ? Metadata.Read(row, aliasPath) : default;
+        if (Metadata.Present(aliasValues))
+        {
+            try
+            {
+                aliases = Metadata.Strings(aliasValues).Where(Deployment.ValidIdentity)
+                    .Distinct(StringComparer.Ordinal).ToArray();
+            }
+            catch (FormatException)
+            {
+                throw new ConfigurationError("Catalog has an invalid model alias array.");
+            }
+        }
         string? expiry = null;
         bool conditionalPricing = false;
         if (provider.Diagnostics is { } diagnostics)
@@ -108,12 +123,12 @@ internal static partial class Catalog
                 conditionalPricing = Metadata.Present(conditions)
                     && !(conditions.ValueKind == JsonValueKind.Array && conditions.GetArrayLength() == 0);
                 if (conditionalPricing)
-                    warnings.Add("Catalog supplies conditional pricing beyond the mapped default rates.");
+                    warnings.Add("Catalog supplies pricing that is outside the mapped default rates.");
             }
         }
         return new(id, Alias(provider, id), provider.LiteLlm.ModelTemplate.Replace("{modelId}", id, StringComparison.Ordinal),
             alternate, fields.TryGetValue("max_input_tokens", out var context) ? (int)context : null,
-            expiry, conditionalPricing, fields.AsReadOnly(), pricing.AsReadOnly(), warnings.AsReadOnly());
+            expiry, conditionalPricing, fields.AsReadOnly(), pricing.AsReadOnly(), warnings.AsReadOnly(), aliases);
     }
 
     public static CatalogModel WithDetails(ProviderDefinition provider, CatalogModel model, JsonElement detail)

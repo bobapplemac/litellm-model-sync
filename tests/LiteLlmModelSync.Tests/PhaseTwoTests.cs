@@ -358,6 +358,52 @@ public sealed class PhaseTwoTests : IDisposable
         Assert.Equal(777, JsonNode.Parse(result.Output)!["mapped"]!["modelInfo"]!["max_output_tokens"]!.GetValue<int>());
     }
 
+    [Theory]
+    [InlineData("aimlapi", "openai/gpt-4o", "aiml/openai/gpt-4o", "https://api.aimlapi.com/v1", "/v1/models?type=openai%2Fchat-completions&include=modalities,capabilities", 128_000, true)]
+    [InlineData("openuncensored", "hermes-4-405b", "custom_openai/hermes-4-405b", "https://api.openuncensored.com/v1", "/v1/models", 131_072, false)]
+    public void AdditionalProviderRegistersAndSyncsCatalogMetadata(string provider, string id, string inferenceModel,
+        string apiBase, string catalogPath, int context, bool vision)
+    {
+        using var server = new Server();
+        var added = Cli(server, "add", provider, id);
+        Assert.True(added.Code == 0, added.Error);
+        var catalog = Assert.Single(server.Calls, c => c.Host == new Uri(apiBase).Host);
+        Assert.Equal(catalogPath, catalog.Path);
+        Assert.Null(catalog.Authorization);
+        Assert.Contains(server.Calls, c => c.Path == "/credentials/by_name/" + provider);
+        var row = Assert.Single(server.Rows.Values);
+        var parameters = row["litellm_params"]!;
+        Assert.Equal(inferenceModel, (string?)parameters["model"]);
+        Assert.Equal(apiBase, (string?)parameters["api_base"]);
+        Assert.Equal(provider, (string?)parameters["litellm_credential_name"]);
+        Assert.Null(parameters["input_cost_per_token"]);
+        Assert.Equal(context, (int?)row["model_info"]!["max_input_tokens"]);
+        Assert.Equal(vision, (bool?)row["model_info"]!["supports_vision"]);
+        Assert.Equal(provider == "aimlapi" ? 16_384 : (int?)null, (int?)row["model_info"]!["max_output_tokens"]);
+        Assert.Equal(0, Cli(server, "sync", provider).Code);
+        Assert.DoesNotContain(server.Calls, c => c.Method == "PATCH");
+    }
+
+    [Fact]
+    public void AimlApiSyncsAnUpstreamAliasWithoutRegisteringADuplicate()
+    {
+        using var server = new Server();
+        var row = server.AddFixture();
+        var parameters = row["litellm_params"]!;
+        parameters["model"] = "aiml/gpt-4o";
+        parameters["custom_llm_provider"] = "aiml";
+        parameters["api_base"] = "https://api.aimlapi.com/v1";
+        parameters["litellm_credential_name"] = "aimlapi";
+        row["model_info"]!.AsObject().Remove("max_output_tokens");
+        Assert.Equal(1, Cli(server, "add", "aimlapi", "openai/gpt-4o").Code);
+        Assert.DoesNotContain(server.Calls, c => c.Method == "POST");
+        Assert.Equal(0, Cli(server, "sync", "aimlapi").Code);
+        var patch = Assert.Single(server.Calls, c => c.Method == "PATCH");
+        Assert.Equal(16_384, (int?)patch.Body!["model_info"]!["max_output_tokens"]);
+        Assert.Null(patch.Body["litellm_params"]);
+        Assert.Equal("aiml/gpt-4o", (string?)parameters["model"]);
+    }
+
     private (int Code, string Output, string Error) Cli(Server handler, params string[] args)
     {
         using var output = new StringWriter();
@@ -443,6 +489,12 @@ public sealed class PhaseTwoTests : IDisposable
             {
                 Assert.Null(authorization);
                 return Response(HttpStatusCode.OK, OpenferenceJson ?? Fixture("openference-models"));
+            }
+            if (uri.Host is "api.aimlapi.com" or "api.openuncensored.com")
+            {
+                Assert.Null(authorization);
+                return Response(HttpStatusCode.OK, Fixture(uri.Host == "api.aimlapi.com"
+                    ? "aimlapi-models" : "openuncensored-models"));
             }
 
             Assert.Equal("localhost", uri.Host);

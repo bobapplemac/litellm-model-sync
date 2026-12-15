@@ -42,8 +42,9 @@ public sealed class PhaseFiveTests : IDisposable
         Assert.Equal(expectedCode, result.Code);
         var checks = JsonNode.Parse(result.Output)!.AsArray();
         Assert.Equal(3, checks.Count(check => (string?)check!["status"] == "untested"));
-        Assert.Equal(credentials ? 0 : 2, checks.Count(check => (string?)check!["status"] == "failed"));
-        Assert.Equal(4, server.Calls.Count);
+        int enabledProviders = ProviderFiles.BuiltIns().Values.Count(manifest => manifest.Definition.Enabled);
+        Assert.Equal(credentials ? 0 : enabledProviders, checks.Count(check => (string?)check!["status"] == "failed"));
+        Assert.Equal(2 + enabledProviders, server.Calls.Count);
         Assert.All(server.Calls, call => Assert.Equal("GET", call.Method));
         Assert.Contains(server.Calls, call => call.Path.StartsWith("/model/info?litellm_model_id="));
         Assert.DoesNotContain(PhaseTwoTests.Key, result.Output + result.Error);

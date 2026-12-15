@@ -13,7 +13,9 @@ dotnet run --project src/LiteLlmModelSync -- help --all
 
 ## Manual operations
 
-`list <provider>` and `providers test <provider>` fetch only the upstream catalog. `status` reads local synchronization state. `doctor` checks which gateway reads the configured key can perform and reports write permissions as untested.
+The built-in chat providers are OpenRouter (`openrouter`), Openference (`openference`), AI/ML API (`aimlapi`), and OpenUncensored (`openuncensored`). Their catalogs are public. To register a model from either new provider, create a LiteLLM named credential using the provider ID, put its provider API key in that credential, and grant the sidecar management key access to the corresponding named credential lookup. AI/ML API routes through `aiml/`, and OpenUncensored routes through `custom_openai/`. Both synchronize advertised metadata. Set pricing explicitly in LiteLLM if you need deployment-specific rates. See the [provider compatibility notes](docs/COMPATIBILITY.md#aiml-api-and-openuncensored).
+
+`list <provider>` and `providers test <provider>` fetch only the upstream catalog. `status` reads local synchronization state. `doctor` checks which gateway reads the configured key can perform, including the credential lookup for every enabled provider, and reports write permissions as untested.
 
 Set the management origin and a dedicated bearer key through the settings file or environment. Use the grants described in the [compatibility report](docs/COMPATIBILITY.md).
 
@@ -40,7 +42,7 @@ The worker and manual writes share the configured data directory. The OS lock on
 
 ## Missing models
 
-The default policy is `warn`. Set `missing_model_policy = "disable"` to allow blocking after `missing_model_confirmations` complete fresh refreshes. The minimum is two. The app first needs to see the deployment's exact ID in an eligible, complete catalog. Cached polls, errors, pagination, and unexpected catalog contractions do not advance the streak. Exact presence resets it. The OpenRouter seed declares completeness using its response total and next-page fields. The Openference seed has no verified completeness signal, so it cannot drive automatic blocking.
+The default policy is `warn`. Set `missing_model_policy = "disable"` to allow blocking after `missing_model_confirmations` complete fresh refreshes. The minimum is two. The app first needs to see the deployment's exact ID in an eligible, complete catalog. Cached polls, errors, pagination, and unexpected catalog contractions do not advance the streak. Exact presence resets it. The OpenRouter seed declares completeness using its response total and next-page fields. The Openference, AI/ML API, and OpenUncensored seeds have no verified completeness signal, so they cannot drive automatic blocking.
 
 Block status changes use the deployment's existing concrete PATCH grant and affect only that deployment ID. Set `auto_reenable_missing_models = true` separately to allow the app to re-enable a deployment it blocked. This requires the original block audit to remain visible and unchanged in LiteLLM. When audit fields are hidden, changed or missing, or a write had an uncertain outcome, review and re-enable the deployment manually. An externally unblocked deployment stays enabled for the rest of that absence episode. LiteLLM does not provide a conditional PATCH, so concurrent external changes can still race a write.
 

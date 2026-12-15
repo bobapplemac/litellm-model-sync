@@ -69,7 +69,10 @@ internal static class ProviderSchema
                     }));
                 }
                 if (type == typeof(MatchingDefinition))
+                {
                     properties["alternateIdPaths"]!["items"] = PathSchema();
+                    properties["aliasIdsPath"] = PathSchema();
+                }
                 if (type == typeof(NamingDefinition))
                 {
                     properties["strategy"]!["const"] = "organization-deduplicate";

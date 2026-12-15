@@ -1,0 +1,64 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "openai/gpt-6.3-astra",
+      "type": "openai/chat-completions",
+      "aliases": [
+        "gpt-6.3-astra"
+      ],
+      "modalities": {
+        "input": [
+          "image",
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "batch",
+        "file_input",
+        "parallel_tool_calls",
+        "reasoning",
+        "streaming",
+        "structured_output",
+        "tools",
+        "vision"
+      ],
+      "info": {
+        "contextLength": 1050000,
+        "outputMax": 128000
+      }
+    },
+    {
+      "id": "openai/gpt-4o",
+      "type": "openai/chat-completions",
+      "aliases": [
+        "gpt-4o"
+      ],
+      "modalities": {
+        "input": [
+          "image",
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": [
+        "batch",
+        "file_input",
+        "parallel_tool_calls",
+        "streaming",
+        "structured_output",
+        "tools",
+        "vision"
+      ],
+      "info": {
+        "contextLength": 128000,
+        "outputMax": 16384
+      }
+    }
+  ]
+}

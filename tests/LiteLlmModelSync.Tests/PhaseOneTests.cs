@@ -144,7 +144,7 @@ public sealed class PhaseOneTests : IDisposable
         Assert.Equal("Override", loaded.Providers["openrouter"].Definition.DisplayName);
         external["id"] = "new-provider";
         Write("custom.json", external.ToJsonString());
-        Assert.Equal(3, ProviderFiles.Load(directory).Providers.Count);
+        Assert.Equal(ProviderFiles.BuiltIns().Count + 1, ProviderFiles.Load(directory).Providers.Count);
         external["id"] = "openrouter";
         Write("duplicate.json", external.ToJsonString());
         Assert.DoesNotContain("openrouter", ProviderFiles.Load(directory).Providers.Keys);
@@ -211,7 +211,7 @@ public sealed class PhaseOneTests : IDisposable
             """);
         var model = Assert.Single(Catalog.Normalize(Definition("openrouter"), row).Models);
         Assert.Equal(0.000001m, model.Pricing["input_cost_per_token"]);
-        Assert.Contains("Catalog supplies conditional pricing beyond the mapped default rates.", model.Warnings);
+        Assert.Contains("Catalog supplies pricing that is outside the mapped default rates.", model.Warnings);
     }
 
     [Fact]

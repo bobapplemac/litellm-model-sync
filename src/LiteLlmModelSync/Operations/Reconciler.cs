@@ -64,6 +64,11 @@ internal sealed class Reconciler(ModelApi api, ProviderFiles definitions, Settin
             return Report(action, provider, model, existing.Alias, existing, update, true, dryRun);
         }
 
+        if (model.AliasIds.Length > 0 && inventory.Any(row => Associate(row).Provider?.Id == provider.Id
+            && model.AliasIds.Any(id => MatchesId(row, provider, id))
+            && catalog.Match(provider, row.Model)?.Id == model.Id))
+            throw new ConfigurationError("A deployment already uses an upstream alias for this model. Use sync with its deployment ID.");
+
         var plan = MetadataPlan.Build(model, null, false, true);
         string id = CreateId(provider, model);
         if (inventory.Any(x => x.Id == id))
